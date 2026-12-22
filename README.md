@@ -1,8 +1,8 @@
 # roundscore
 
-**An R package that scores tests without hiding unanswered questions.** On real TIMSS results, changing the rule for unanswered items moves 121 of 1,710 students across a 50% line and makes the gap between two countries look **8% smaller** (95% CI 6% to 10%).
+**An R package for scoring tests when some questions are left empty.**
 
-An unanswered item, an item skipped by design and a data-entry error are three different things. Many scoring scripts turn all three into "wrong". This package keeps them apart, lists every data error, and shows how much the choice of rule matters.
+A question the student left empty, a question skipped by design and a typing error are three different things. Many scoring scripts turn all three into "wrong". This package keeps them apart, lists every data error, and shows what each scoring rule would change.
 
 ```r
 library(roundscore)
@@ -13,44 +13,64 @@ score_responses(x, s, "zero") # scores under a stated rule
 compare_blank_rules(x, s)     # what the other rule would change
 ```
 
-## Real example 1: a school test
+Two real data sets show why that matters.
 
-1,769 students from Australia and Chinese Taipei answered 11 TIMSS 2011 mathematics items.
+## A school test: which rule is fairer?
 
-| Rule for unanswered items | Australia | Chinese Taipei | Gap |
-|---|---:|---:|---:|
-| Count as wrong | 38.5% | 74.2% | 35.8 points |
-| Leave out of the score | 43.7% | 76.6% | 32.9 points |
+1,769 students from Australia and Chinese Taipei answered 11 TIMSS 2011 mathematics questions. Australian students left 22% of the written questions empty, Taiwanese students 8%. If empty questions are left out of the score and not counted as wrong, 121 students move over a 50% line and the gap between the countries shrinks by 8% (95% CI 6% to 10%).
 
-The rule matters because students did not leave items empty equally often. On questions that need a written answer, Australian students left 22% empty and Taiwanese students 8%. On multiple-choice questions both left almost none.
+Which rule is closer to the truth depends on who leaves questions empty.
 
-The package reproduces the published points for all 1,769 students. These items also forced a design change: some are worth one point and some two, so I added `max_points` and an error for codes above an item's maximum.
+<p align="center"><img src="outputs/figures/who-blank-1.png" width="760" alt="Share of written questions left empty, by number of multiple-choice questions right. It falls from about a third to under 7 percent"></p>
 
-## Real example 2: patients who miss visits
+Mostly the students who struggle. Hardly any ran out of time. What would the empty answers have been worth? Judging by students with the same multiple-choice score who did answer, about 15% of the points for the Australian blanks, against 35% on the questions they answered.
 
-A trial compared two tablets for toenail infection in 294 patients over up to seven visits. The same data give two different answers to "how fast does the infection clear?":
+<p align="center"><img src="outputs/figures/rules-plot-1.png" width="760" alt="Average score by country under three rules. The gap is 35.8 points if blanks count as wrong, 35.7 with expected points and 32.9 if left out"></p>
 
-| Model | Odds of infection per month, older tablet | Extra monthly effect of terbinafine |
+With those expected points the gap is the same as when blanks count as wrong. "Leave out" is the odd one: it flatters students who skip what they cannot do. For a single student, "wrong" can still be a little hard: 65 would move over the 50% line with the expected points.
+
+## A medical trial: does one tablet work better?
+
+294 patients with a toenail infection took one of two tablets, terbinafine or itraconazole, and came for up to seven visits. The outcome is whether the infection was moderate or severe. Two standard models disagree on whether terbinafine works better. The patients themselves, one row each, show why the question is harder than it looks.
+
+<p align="center"><img src="outputs/figures/patients-1.png" width="760" alt="One row per patient and one column per visit. In more than half of the rows the infection is never moderate or severe"></p>
+
+More than half (163) never had a moderate or severe infection at any visit. They cannot show whether a tablet works on a bad one.
+
+The others do get better, but not at a steady pace.
+
+<p align="center"><img src="outputs/figures/months-1.png" width="760" alt="Share with a moderate or severe infection by month. It falls until month six and then stays flat, while the model expects a steady fall"></p>
+
+Both models assume the same relative improvement every month for a year. The infection clears in the first six months and then nothing changes, which fits tablets taken for twelve weeks.
+
+A simpler question avoids that. Of the 109 patients who started with a bad infection, how many still had one?
+
+<p align="center"><img src="outputs/figures/started-1.png" width="760" alt="Share still moderate or severe by visit. The two tablets are level for three months, then terbinafine is ahead"></p>
+
+At the last visit it was 5 of 55 on terbinafine and 12 of 54 on itraconazole. That could still be chance (p = 0.07).
+
+<details>
+<summary>The two models</summary>
+
+| Model | Odds of a moderate or severe infection per month, itraconazole | Extra monthly effect of terbinafine |
 |---|---:|---:|
 | Population average (GEE) | × 0.84 | × 0.93 (95% CI 0.83 to 1.03) |
 | One patient (random intercept) | × 0.68 | × 0.87 (95% CI 0.76 to 1.00) |
 
-Neither is wrong. The first describes the share of patients infected; the second describes one patient over time. Patients differ a lot (random-intercept SD 4.0), so the two are far apart. `marginal_prob()` averages the second model over patients, and the results then agree: 18.3% against 16.7% infected at month six on the older tablet.
+The first describes the share of patients, the second describes one patient over time. `marginal_prob()` averages the second over patients, and the two then agree: 18.3% against 16.7% at month six on itraconazole. Patients with a bad infection were not clearly more likely to stop coming (odds ratio 0.71, 95% CI 0.26 to 1.94).
 
-The evidence for the newer tablet depends on this choice: the one-patient interval just excludes no effect and the population interval does not. Infected patients were not clearly more likely to stop attending (odds ratio 0.71, 95% CI 0.26 to 1.94), but the interval is too wide to rule it out.
+</details>
 
-## Quality
+## Can the scores be trusted?
 
-[R CMD check](outputs/check.log) passes with no errors, warnings or notes. Tests cover every way to split 12 items into right, wrong and blank, shuffled input, conflicting duplicates and invalid codes.
+The package gives the published points for all 1,769 students. Real questions also shaped the design: some are worth one point and some two, which is why there is a `max_points` setting and an error for codes above a question's maximum.
 
-## Limits
+Tests cover every way to split 12 questions into right, wrong and empty, shuffled input, conflicting duplicates and invalid codes. [R CMD check](outputs/check.log) passes with no errors, warnings or notes.
 
-The TIMSS extract has no sampling weights, so the averages describe these students, not the two countries. The 50% line is my choice for illustration; TIMSS has no pass mark.
+The TIMSS extract has no sampling weights, so the averages describe these students and not the two countries. The 50% line is mine; TIMSS has no pass mark.
 
 ## Files
 
 [Worked example](outputs/scoring.html) · [TIMSS analysis](inst/analysis/01_blank_rules.R) · [Repeated visits](inst/analysis/02_repeated_visits.R) · [Tables](outputs/tables) · [Sources](SOURCES.md)
-
-## Run it
 
 `Rscript tools/rebuild.R` installs what is needed, runs the tests and rebuilds every table.
