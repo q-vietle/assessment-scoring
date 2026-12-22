@@ -66,13 +66,13 @@ Two rules are available for blank items. `"zero"` counts them as wrong. `"prorat
 
 ## Evidence from TIMSS
 
-The data are the answers of 1,769 students to 11 items: five multiple-choice and six written. Australian students left 22% of the written items blank, and students from Chinese Taipei 8%. Of the 1,710 students with at least six valid answers, 121 move above a 50% line when blanks are left out. The first question is who leaves items blank.
+The data are the answers of 1,769 students to 11 items: five multiple-choice and six written. Australian students left 22% of the written items blank, and students from Chinese Taipei 8%. Of the 1,710 students with at least six valid answers, 121 move above a 50% line when blanks are left out.
 
 <p align="center"><img src="outputs/figures/who-blank-1.png" width="760" alt="Share of written items left blank by number of multiple-choice items right. It falls from about a third to below 7 percent in both countries"></p>
 
 Blanks are concentrated among students with low multiple-choice scores. Few of them come from running out of time: 5% are coded as not reached. Leaving blanks out therefore removes items that the student would probably have found hard.
 
-The next step is to estimate what the blank items would have earned. Each one receives the average result on that item of students from the same country with the same multiple-choice score. For Australian students this gives 20% of the points on blank items, compared with 35% on the written items they answered.
+To estimate what the blank items would have earned, each one receives the average result on that item of students from the same country with the same multiple-choice score. For Australian students this gives 20% of the points on blank items, compared with 35% on the written items they answered.
 
 <p align="center"><img src="outputs/figures/rules-plot-1.png" width="760" alt="Average score by country under three rules. The gap is 35.8 points when blanks count as wrong, 35.5 with expected points and 32.9 when they are left out"></p>
 
