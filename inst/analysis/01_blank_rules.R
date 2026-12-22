@@ -3,6 +3,8 @@ library(roundscore)
 source(system.file("analysis", "timss.R", package = "roundscore", mustWork = TRUE))
 out <- file.path(Sys.getenv("ROUNDSCORE_OUT", "outputs"), "tables")
 dir.create(out, recursive = TRUE, showWarnings = FALSE)
+save_table <- function(x, name) write.csv(x, file.path(out, paste0(name, ".csv")), row.names = FALSE)
+
 t <- timss_data()
 checked <- validate_responses(t$long, timss_spec())
 stopifnot(nrow(checked$errors) == 0)
@@ -12,10 +14,39 @@ country <- t$students$country[match(zero$person_id, t$students$person_id)]
 
 cells <- checked$cells
 cells$country <- t$students$country[match(cells$person_id, t$students$person_id)]
-written <- !cells$item_id %in% names(timss_items$choice)
-blank <- aggregate(cells$status == "blank", list(country = cells$country, item_type = ifelse(written, "written answer", "multiple choice")), mean)
+cells$written <- !cells$item_id %in% names(timss_items$choice)
+blank <- aggregate(cells$status == "blank", list(country = cells$country, item_type = ifelse(cells$written, "written answer", "multiple choice")), mean)
 names(blank)[3] <- "share_blank"
-write.csv(blank, file.path(out, "blank_by_item_type.csv"), row.names = FALSE)
+save_table(blank, "blank_by_item_type")
+
+# Who leaves written items blank? Students are grouped by multiple-choice items right (0 to 5).
+choice_right <- tapply(ifelse(!cells$written & cells$status == "valid", cells$points, 0), cells$person_id, sum)
+cells$choice_right <- as.integer(choice_right[as.character(cells$person_id)])
+written <- cells[cells$written, ]
+who <- aggregate(cbind(blank = written$status == "blank", not_reached = written$response == "6"),
+                 written[c("country", "choice_right")], mean)
+who$students <- aggregate(person_id ~ country + choice_right, written, function(p) length(unique(p)))$person_id
+save_table(who[order(who$country, who$choice_right), ], "blank_by_choice_score")
+
+# What might a blank written item have earned? The estimate is the mean share of points of students from the
+# same country, with the same number of multiple-choice items right, who did answer that item. It assumes that
+# the two groups would do equally well, and it leaves blank multiple-choice items at zero.
+answered <- written[written$status == "valid", ]
+answered$share <- answered$points / answered$max_points
+by_cell <- aggregate(share ~ country + choice_right + item_id, answered, mean)
+blanks <- merge(written[written$status == "blank", ], by_cell, all.x = TRUE)
+stopifnot(!anyNA(blanks$share))
+expected <- zero
+extra <- tapply(blanks$share * blanks$max_points, blanks$person_id, sum)
+add <- as.numeric(extra[as.character(zero$person_id)])
+expected$points <- zero$points + ifelse(is.na(add), 0, add)
+expected$score <- ifelse(zero$scored, 100 * expected$points / zero$max_points, NA)
+expected$pass <- expected$score >= 50
+worth <- data.frame(country = sort(unique(answered$country)))
+worth$blank_items <- as.integer(table(blanks$country))
+worth$expected_share_of_points <- as.numeric(tapply(blanks$share, blanks$country, mean))
+worth$share_when_answered <- as.numeric(tapply(answered$share, answered$country, mean))
+save_table(worth, "blank_expected_points")
 
 s <- zero$scored
 one <- function(rule, z) {
@@ -26,20 +57,23 @@ one <- function(rule, z) {
              australia_at_50 = 100 * mean(z$pass[s & country == "Australia"]),
              chinese_taipei_at_50 = 100 * mean(z$pass[s & country == "Chinese Taipei"]))
 }
-rules <- rbind(one("zero", zero), one("prorate", pro))
-write.csv(rules, file.path(out, "timss_rules.csv"), row.names = FALSE)
+rules <- rbind(one("zero", zero), one("expected points", expected), one("prorate", pro))
+save_table(rules, "timss_rules")
 
-change <- pro$score[s] - zero$score[s]
-shrink <- 1 - rules$gap[2] / rules$gap[1]
+# How much smaller is the gap under each alternative? Bootstrap of students within country.
 set.seed(20261221)
+gap <- function(z, i) mean(z$score[i][country[i] == "Chinese Taipei"]) - mean(z$score[i][country[i] == "Australia"])
 boot <- replicate(2000, {
   i <- unlist(lapply(split(which(s), country[s]), function(k) sample(k, replace = TRUE)))
-  gap <- function(z) mean(z$score[i][country[i] == "Chinese Taipei"]) - mean(z$score[i][country[i] == "Australia"])
-  1 - gap(pro) / gap(zero)
+  c(prorate = 1 - gap(pro, i) / gap(zero, i), expected = 1 - gap(expected, i) / gap(zero, i))
 })
 summary <- data.frame(students = nrow(zero), scored = sum(s), too_few_answers_australia = sum(!s & country == "Australia"),
                       too_few_answers_chinese_taipei = sum(!s & country == "Chinese Taipei"),
-                      students_whose_score_changes = sum(change > 0), crossing_50 = sum(pro$pass[s] & !zero$pass[s]),
-                      gap_shrinks_by = shrink, low = quantile(boot, .025), high = quantile(boot, .975))
-write.csv(summary, file.path(out, "timss_summary.csv"), row.names = FALSE)
-print(blank); print(rules, digits = 4); print(summary, digits = 3)
+                      not_reached_share_of_blanks = mean(cells$response[cells$status == "blank"] == "6"),
+                      rule = c("prorate", "expected points"),
+                      students_whose_score_changes = c(sum(pro$score[s] > zero$score[s]), sum(expected$score[s] > zero$score[s])),
+                      crossing_50 = c(sum(pro$pass[s] & !zero$pass[s]), sum(expected$pass[s] & !zero$pass[s])),
+                      gap_shrinks_by = 1 - c(gap(pro, which(s)), gap(expected, which(s))) / gap(zero, which(s)),
+                      low = apply(boot, 1, quantile, .025), high = apply(boot, 1, quantile, .975))
+save_table(summary, "timss_summary")
+print(blank); print(who, digits = 3); print(worth, digits = 3); print(rules, digits = 4); print(summary, digits = 3)

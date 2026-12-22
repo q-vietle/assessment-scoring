@@ -16,3 +16,4 @@
 ^sessionInfo\.txt$
 ^.*\.tar\.gz$
 ^.*\.Rcheck$
+^inst/analysis/toenail_trial\.md$

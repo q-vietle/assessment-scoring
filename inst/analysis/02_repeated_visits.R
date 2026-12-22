@@ -1,4 +1,4 @@
-# Two models of the same repeated yes/no outcome, with real dropout.
+# Two models of the same repeated yes/no outcome, with real dropout, and a comparison at month 12.
 # Trial of two tablets for toenail infection (De Backer et al., 1998): 294 patients, up to 7 visits.
 library(roundscore)
 library(geepack)
@@ -25,7 +25,7 @@ beta <- rbind(est(coef(g), sqrt(diag(vcov(g))), "GEE, population average"),
 beta$ratio_to_gee <- beta$estimate / rep(coef(g), 2)
 write.csv(beta, file.path(out, "repeated_models.csv"), row.names = FALSE)
 
-grid <- expand.grid(time = c(0, 3, 6, 12), new = 0:1)
+grid <- expand.grid(time = c(0, 1, 2, 3, 6, 9, 12), new = 0:1)
 x <- model.matrix(~ time * new, grid)
 at_mean <- function(b) drop(x %*% b)
 pred <- cbind(grid, gee = plogis(at_mean(coef(g))), glmm_typical_patient = plogis(at_mean(fixef(m))),
@@ -44,4 +44,35 @@ write.csv(visits, file.path(out, "repeated_attendance.csv"), row.names = FALSE)
 info <- data.frame(patients = 294, visits = nrow(d), attended_visit_7 = sum(d$visit == 7), random_intercept_sd = sd_id,
                    dropout_odds_ratio_if_infected = exp(w[1]), low = exp(w[1] - 1.96 * w[2]), high = exp(w[1] + 1.96 * w[2]))
 write.csv(info, file.path(out, "repeated_dropout.csv"), row.names = FALSE)
-print(beta, digits = 3); print(pred, digits = 3); print(visits, digits = 3); print(info, digits = 3)
+
+# Month 12 among patients whose infection was moderate or severe at the first visit. The baseline visit precedes
+# treatment, so this subgroup keeps the randomized comparison. It was chosen after the data were seen.
+start <- d[d$visit == 1 & d$y == 1, "id"]
+bad <- d[d$id %in% start, ]
+newcombe <- function(x1, n1, x2, n2) {   # 95% interval for p1 - p2 (Newcombe 1998, method 10)
+  w <- function(x, n) prop.test(x, n, correct = FALSE)$conf.int
+  p1 <- x1 / n1; p2 <- x2 / n2
+  a <- suppressWarnings(w(x1, n1)); b <- suppressWarnings(w(x2, n2))
+  p1 - p2 + c(-1, 1) * sqrt(c((p1 - a[1])^2 + (b[2] - p2)^2, (a[2] - p1)^2 + (p2 - b[1])^2))
+}
+compare <- function(rows, analysis) {
+  n <- tapply(rows$y, factor(rows$new, 0:1), length); x <- tapply(rows$y, factor(rows$new, 0:1), sum)
+  ci <- newcombe(x[["1"]], n[["1"]], x[["0"]], n[["0"]])
+  data.frame(analysis, terbinafine = x[["1"]], terbinafine_n = n[["1"]], itraconazole = x[["0"]], itraconazole_n = n[["0"]],
+             difference = x[["1"]] / n[["1"]] - x[["0"]] / n[["0"]], low = ci[1], high = ci[2],
+             fisher_p = fisher.test(rbind(c(x[["1"]], n[["1"]] - x[["1"]]), c(x[["0"]], n[["0"]] - x[["0"]])))$p.value)
+}
+month12 <- rbind(compare(bad[bad$visit == 7, ], "observed at the last scheduled visit"),
+                 compare(bad[bad$visit == last[d$id %in% start], ], "last observation carried forward"))
+write.csv(month12, file.path(out, "month12.csv"), row.names = FALSE)
+by_arm <- aggregate(y ~ visit + new, d, function(v) c(patients = length(v), share = mean(v)))
+by_arm <- cbind(by_arm[c("visit", "new")], by_arm$y)
+started <- aggregate(y ~ visit + new, bad, mean)
+by_arm$share_if_moderate_or_severe_at_start <- started$y[match(paste(by_arm$visit, by_arm$new), paste(started$visit, started$new))]
+write.csv(by_arm, file.path(out, "repeated_by_arm.csv"), row.names = FALSE)
+info$never_moderate_or_severe <- sum(tapply(d$y, d$id, max) == 0)
+info$moderate_or_severe_at_start <- length(start)
+info$gee_interaction_p <- summary(g)$coefficients["time:new", "Pr(>|W|)"]
+info$glmm_interaction_p <- summary(m)$coefficients["time:new", "Pr(>|z|)"]
+write.csv(info, file.path(out, "repeated_dropout.csv"), row.names = FALSE)
+print(month12, digits = 3); print(beta, digits = 3); print(pred, digits = 3); print(visits, digits = 3); print(info, digits = 3)

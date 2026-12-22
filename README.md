@@ -1,76 +1,103 @@
 # roundscore
 
-**An R package for scoring tests when some questions are left empty.**
+roundscore is an R package that scores tests with blank answers under a stated rule. It keeps blank items, items skipped by design and invalid codes apart, lists every data error, and shows how the choice of rule changes scores and pass rates. On TIMSS 2011 mathematics data for 1,769 students, leaving blank items out of the score narrows the gap between Australia and Chinese Taipei by 8% (95% CI 6% to 10%). Giving blank items the points they would be expected to earn leaves the gap almost unchanged.
 
-A question the student left empty, a question skipped by design and a typing error are three different things. Many scoring scripts turn all three into "wrong". This package keeps them apart, lists every data error, and shows what each scoring rule would change.
+## The problem
+
+A blank answer, an item that a student was told to skip and a typing error in the data file are three different things. Scoring scripts often turn all three into a wrong answer. That lowers some scores for reasons unrelated to the student, and the error in the data file stays hidden.
+
+## Example
 
 ```r
+# install.packages("remotes")
+remotes::install_github("q-vietle/assessment-scoring")
+
 library(roundscore)
-s <- example_spec()
-x <- example_responses()
-error_report(x, s)            # what is wrong in the data
-score_responses(x, s, "zero") # scores under a stated rule
-compare_blank_rules(x, s)     # what the other rule would change
+spec <- example_spec()          # 12 items, at least 8 valid answers, pass mark 60
+answers <- example_responses()  # one row per person, round and item
+
+error_report(answers, spec)
 ```
 
-Two real data sets show why that matters.
+```
+           error_type person_id round item_id response n_rows
+1       out_of_domain       P04     1     q05        E      1
+2 duplicate_identical       P04     2     q03        A      2
+3  duplicate_conflict       P04     2     q08    B | C      2
+```
 
-## A school test: which rule is fairer?
+The invalid code `E` is reported and left out of the score. It is not counted as wrong.
 
-1,769 students from Australia and Chinese Taipei answered 11 TIMSS 2011 mathematics questions. Australian students left 22% of the written questions empty, Taiwanese students 8%. If empty questions are left out of the score and not counted as wrong, 121 students move over a 50% line and the gap between the countries shrinks by 8% (95% CI 6% to 10%).
+```r
+score_responses(answers, spec, "zero")
+```
 
-Which rule is closer to the truth depends on who leaves questions empty.
+```
+  person_id round n_valid n_blank points max_points score  pass
+1       P01     1      12       0      8         12  66.7  TRUE
+2       P01     2      12       0     10         12  83.3  TRUE
+3       P02     1       8       4      6         12  50.0 FALSE
+4       P02     2       7       5      5         12    NA    NA
+```
 
-<p align="center"><img src="outputs/figures/who-blank-1.png" width="760" alt="Share of written questions left empty, by number of multiple-choice questions right. It falls from about a third to under 7 percent"></p>
+The fourth record has seven valid answers, fewer than the eight that the specification asks for, so it gets no score.
 
-Mostly the students who struggle. Hardly any ran out of time. What would the empty answers have been worth? Judging by students with the same multiple-choice score who did answer, about 15% of the points for the Australian blanks, against 35% on the questions they answered.
+```r
+compare_blank_rules(answers, spec)
+```
 
-<p align="center"><img src="outputs/figures/rules-plot-1.png" width="760" alt="Average score by country under three rules. The gap is 35.8 points if blanks count as wrong, 35.7 with expected points and 32.9 if left out"></p>
+```
+  round n_scored pass_pct_zero pass_pct_prorate n_changed
+1     1        4            75              100         1
+2     2        3           100              100         0
+```
 
-With those expected points the gap is the same as when blanks count as wrong. "Leave out" is the odd one: it flatters students who skip what they cannot do. For a single student, "wrong" can still be a little hard: 65 would move over the 50% line with the expected points.
+One student in round 1 passes or fails depending on the rule.
 
-## A medical trial: does one tablet work better?
+| Function | Returns |
+|---|---|
+| `scoring_spec()` | The scoring rules: items, valid codes, key, points, codes for blanks and skips, pass mark |
+| `validate_responses()` | Every response in one of five classes: valid, blank, skipped, invalid, no record |
+| `error_report()` | One row per data error, with what was done about it |
+| `score_responses()` | Points, percentage and pass or fail for each person and round |
+| `compare_blank_rules()` | Pass rates under both rules and the number of records that change |
 
-294 patients with a toenail infection took one of two tablets, terbinafine or itraconazole, and came for up to seven visits. The outcome is whether the infection was moderate or severe. Two standard models disagree on whether terbinafine works better. The patients themselves, one row each, show why the question is harder than it looks.
+Two rules are available for blank items. `"zero"` counts them as wrong. `"prorate"` leaves them out, so the score is the share of points among answered items.
 
-<p align="center"><img src="outputs/figures/patients-1.png" width="760" alt="One row per patient and one column per visit. In more than half of the rows the infection is never moderate or severe"></p>
+## Evidence from TIMSS
 
-More than half (163) never had a moderate or severe infection at any visit. They cannot show whether a tablet works on a bad one.
+The data are the answers of 1,769 students to 11 items: five multiple-choice and six written. Australian students left 22% of the written items blank, and students from Chinese Taipei 8%. Of the 1,710 students with at least six valid answers, 121 move above a 50% line when blanks are left out. The first question is who leaves items blank.
 
-The others do get better, but not at a steady pace.
+<p align="center"><img src="outputs/figures/who-blank-1.png" width="760" alt="Share of written items left blank by number of multiple-choice items right. It falls from about a third to below 7 percent in both countries"></p>
 
-<p align="center"><img src="outputs/figures/months-1.png" width="760" alt="Share with a moderate or severe infection by month. It falls until month six and then stays flat, while the model expects a steady fall"></p>
+Blanks are concentrated among students with low multiple-choice scores. Few of them come from running out of time: 5% are coded as not reached. Leaving blanks out therefore removes items that the student would probably have found hard.
 
-Both models assume the same relative improvement every month for a year. The infection clears in the first six months and then nothing changes, which fits tablets taken for twelve weeks.
+The next step is to estimate what the blank items would have earned. Each one receives the average result on that item of students from the same country with the same multiple-choice score. For Australian students this gives 20% of the points on blank items, compared with 35% on the written items they answered.
 
-A simpler question avoids that. Of the 109 patients who started with a bad infection, how many still had one?
+<p align="center"><img src="outputs/figures/rules-plot-1.png" width="760" alt="Average score by country under three rules. The gap is 35.8 points when blanks count as wrong, 35.5 with expected points and 32.9 when they are left out"></p>
 
-<p align="center"><img src="outputs/figures/started-1.png" width="760" alt="Share still moderate or severe by visit. The two tablets are level for three months, then terbinafine is ahead"></p>
+| Rule for blank items | Gap (points) | Reduction in the gap | Students who move above 50% |
+|---|---:|---:|---:|
+| Counted as wrong | 35.8 | | |
+| Expected points | 35.5 | 0.7% (95% CI -1.0% to 2.2%) | 75 |
+| Left out | 32.9 | 8.1% (95% CI 6.1% to 10.2%) | 121 |
 
-At the last visit it was 5 of 55 on terbinafine and 12 of 54 on itraconazole. That could still be chance (p = 0.07).
+For the comparison between countries, counting blanks as wrong is close to the estimate, and leaving them out favors the group with more blanks. For individual students, counting blanks as wrong is somewhat strict: 75 would pass the 50% line with the expected points.
 
-<details>
-<summary>The two models</summary>
+The estimate assumes that students who left an item blank would have done as well as similar students who answered it. If they knew less, their expected points are lower, which moves the estimate toward counting blanks as wrong.
 
-| Model | Odds of a moderate or severe infection per month, itraconazole | Extra monthly effect of terbinafine |
-|---|---:|---:|
-| Population average (GEE) | × 0.84 | × 0.93 (95% CI 0.83 to 1.03) |
-| One patient (random intercept) | × 0.68 | × 0.87 (95% CI 0.76 to 1.00) |
+## Related analysis
 
-The first describes the share of patients, the second describes one patient over time. `marginal_prob()` averages the second over patients, and the two then agree: 18.3% against 16.7% at month six on itraconazole. Patients with a bad infection were not clearly more likely to stop coming (odds ratio 0.71, 95% CI 0.26 to 1.94).
+`marginal_prob()` averages the probabilities of a random-intercept logistic model over people, so that they can be compared with a population-averaged model. [A short page](inst/analysis/toenail_trial.md) uses it on a randomized trial of two treatments for toenail infection with up to seven visits per patient.
 
-</details>
+## Checks and limits
 
-## Can the scores be trusted?
+The points from the package equal the scored file published with the data for all 1,769 students. Tests also cover every split of 12 items into right, wrong and blank, shuffled input, conflicting duplicates and invalid codes. [R CMD check](outputs/check.log) reports no errors, warnings or notes.
 
-The package gives the published points for all 1,769 students. Real questions also shaped the design: some are worth one point and some two, which is why there is a `max_points` setting and an error for codes above a question's maximum.
-
-Tests cover every way to split 12 questions into right, wrong and empty, shuffled input, conflicting duplicates and invalid codes. [R CMD check](outputs/check.log) passes with no errors, warnings or notes.
-
-The TIMSS extract has no sampling weights, so the averages describe these students and not the two countries. The 50% line is mine; TIMSS has no pass mark.
+The TIMSS extract has no sampling weights, so the averages describe these students and not the two countries. TIMSS has no pass mark; the 50% line is used here only to show the effect of a rule.
 
 ## Files
 
-[Worked example](outputs/scoring.html) · [TIMSS analysis](inst/analysis/01_blank_rules.R) · [Repeated visits](inst/analysis/02_repeated_visits.R) · [Tables](outputs/tables) · [Sources](SOURCES.md)
+[Worked example](outputs/scoring.html) · [TIMSS analysis](inst/analysis/01_blank_rules.R) · [Trial analysis](inst/analysis/02_repeated_visits.R) · [Figures and numbers](tools/figures.R) · [Every number on this page](outputs/readme_numbers.csv) · [Data sources](SOURCES.md)
 
-`Rscript tools/rebuild.R` installs what is needed, runs the tests and rebuilds every table.
+`Rscript tools/rebuild.R` installs the package and its dependencies, runs the tests, and rebuilds every table and figure.
