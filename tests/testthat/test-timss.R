@@ -1,0 +1,11 @@
+test_that("package points equal the published TIMSS scoring", {
+  skip_if_not_installed("TAM")
+  source(system.file("analysis", "timss.R", package = "roundscore", mustWork = TRUE), local = TRUE)
+  t <- timss_data()
+  scored <- score_responses(t$long, timss_spec(), "zero")
+  env <- new.env()
+  utils::data("data.timssAusTwn.scored", package = "TAM", envir = env)
+  official <- rowSums(env$data.timssAusTwn.scored[, t$items])
+  expect_equal(scored$points, unname(official))
+  expect_equal(nrow(error_report(t$long, timss_spec())), 0L)
+})

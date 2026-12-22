@@ -1,0 +1,20 @@
+# R
+.Rhistory
+.RData
+.Ruserdata
+.Rproj.user/
+*.Rcheck/
+*.tar.gz
+
+# Scratch space used by tools/rebuild.R (temporary library, build tree)
+_tmp/
+
+# Vignette build products
+vignettes/*.html
+vignettes/*.R
+inst/doc/
+
+# Editors and OS
+.vscode/
+.DS_Store
+Thumbs.db

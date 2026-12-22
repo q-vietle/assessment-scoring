@@ -1,0 +1,33 @@
+Package: roundscore
+Title: Score Repeated Assessments with Explicit Missing-Response Rules
+Version: 0.2.0
+Authors@R:
+    person("Quoc Viet", "Le", role = c("aut", "cre"),
+           email = "147361189+q-vietle@users.noreply.github.com")
+Description: Validates item-level responses recorded by person, item and
+    round against a written scoring specification, scores them, and lists
+    data errors in a separate table. Blank items, items skipped by design
+    and out-of-domain codes are kept apart: an out-of-domain code is
+    reported and is never scored as a wrong answer. A record is scored only
+    when it has a pre-set number of valid items. Two documented rules for
+    blank items can be compared. The bundled assessment is illustrative and
+    is not a validated instrument.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Depends:
+    R (>= 4.1.0)
+Imports:
+    stats
+Suggests:
+    geepack,
+    HSAUR3,
+    knitr,
+    lme4,
+    markdown,
+    TAM,
+    testthat (>= 3.0.0)
+Config/testthat/edition: 3
+VignetteBuilder: knitr
+Roxygen: list(markdown = TRUE)
+Config/roxygen2/version: 8.1.0
+

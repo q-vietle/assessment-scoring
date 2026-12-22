@@ -1,0 +1,57 @@
+---
+title: "When does an unanswered item change a result?"
+output: markdown::html_format
+vignette: >
+  %\VignetteIndexEntry{When does an unanswered item change a result?}
+  %\VignetteEngine{knitr::knitr}
+  %\VignetteEncoding{UTF-8}
+---
+
+An unanswered item, an item skipped by design and a typing error are three
+different things. This package keeps them apart. The short example below is
+written by hand so that every score can be checked on paper.
+
+```{r}
+library(roundscore)
+s <- example_spec()
+x <- example_responses()
+error_report(x, s)
+score_responses(x, s, "zero")
+```
+
+Person P04 has a code `E` on one item in round 1. No such answer exists. The
+item goes to the error table and leaves the score, which is 7 out of 11, or
+63.6%. Counting it as wrong would give 7 out of 12, or 58.3%, and turn a pass
+into a fail.
+
+## Two rules for unanswered items
+
+Under the zero rule an unanswered item counts as wrong. Under the prorate rule
+it leaves the score.
+
+```{r}
+compare_blank_rules(x, s)
+```
+
+## Real test results
+
+TIMSS is an international school test. The R package TAM ships the answers of
+1,769 students from Australia and Chinese Taipei to 11 mathematics items. The
+raw codes separate "left empty" from "ran out of time". Some items are worth
+two points, which `max_points` handles.
+
+```{r, eval = requireNamespace("TAM", quietly = TRUE)}
+source(system.file("analysis", "timss.R", package = "roundscore"))
+timss <- timss_data()
+checked <- validate_responses(timss$long, timss_spec())
+checked
+zero <- score_responses(checked, blank_rule = "zero")
+prorate <- score_responses(checked, blank_rule = "prorate")
+country <- timss$students$country[match(zero$person_id, timss$students$person_id)]
+cbind(zero = tapply(zero$score, country, mean, na.rm = TRUE),
+      prorate = tapply(prorate$score, country, mean, na.rm = TRUE))
+```
+
+Australian students left more items empty, so the prorate rule raises their
+average more and the gap between the countries looks smaller. Choose the rule
+before looking at the results.
