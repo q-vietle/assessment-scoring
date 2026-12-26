@@ -86,10 +86,6 @@ For the comparison between countries, counting blanks as wrong is close to the e
 
 The estimate assumes that students who left an item blank would have done as well as similar students who answered it. If they knew less, their expected points are lower, which moves the estimate toward counting blanks as wrong.
 
-## Related analysis
-
-`marginal_prob()` averages the probabilities of a random-intercept logistic model over people, so that they can be compared with a population-averaged model. [A short page](inst/analysis/toenail_trial.md) uses it on a randomized trial of two treatments for toenail infection with up to seven visits per patient.
-
 ## Checks and limits
 
 The points from the package equal the scored file published with the data for all 1,769 students. Tests also cover every split of 12 items into right, wrong and blank, shuffled input, conflicting duplicates and invalid codes. [R CMD check](outputs/check.log) reports no errors, warnings or notes.
@@ -98,6 +94,8 @@ The TIMSS extract has no sampling weights, so the averages describe these studen
 
 ## Files
 
-[Worked example](outputs/scoring.html) · [TIMSS analysis](inst/analysis/01_blank_rules.R) · [Trial analysis](inst/analysis/02_repeated_visits.R) · [Figures and numbers](tools/figures.R) · [Every number on this page](outputs/readme_numbers.csv) · [Data sources](SOURCES.md)
+[Worked example](outputs/scoring.html) · [TIMSS analysis](inst/analysis/01_blank_rules.R) · [Figures and numbers](tools/figures.R) · [Every number on this page](outputs/readme_numbers.csv) · [Data source](SOURCES.md)
 
 `Rscript tools/rebuild.R` installs the package and its dependencies, runs the tests, and rebuilds every table and figure.
+
+An analysis of a toenail infection trial that used to be here, with the function `marginal_prob()`, is now in [toenail-infection-trial](https://github.com/q-vietle/toenail-infection-trial).

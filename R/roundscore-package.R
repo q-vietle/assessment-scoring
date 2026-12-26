@@ -4,8 +4,7 @@
 #' [scoring_spec()] or the illustrative [example_spec()], check the data with
 #' [validate_responses()], list problems with [error_report()], score with
 #' [score_responses()] and compare the two blank rules with
-#' [compare_blank_rules()]. [marginal_prob()] averages a logistic
-#' probability over a normal random intercept.
+#' [compare_blank_rules()].
 #'
 #' The bundled assessment is an illustration and not a validated instrument.
 #' `vignette("scoring", package = "roundscore")` applies it to real test results.

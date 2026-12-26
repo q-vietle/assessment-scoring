@@ -1,6 +1,6 @@
 Package: roundscore
 Title: Score Repeated Assessments with Explicit Missing-Response Rules
-Version: 0.2.0
+Version: 0.3.0
 Authors@R:
     person("Quoc Viet", "Le", role = c("aut", "cre"),
            email = "147361189+q-vietle@users.noreply.github.com")
@@ -19,10 +19,7 @@ Depends:
 Imports:
     stats
 Suggests:
-    geepack,
-    HSAUR3,
     knitr,
-    lme4,
     markdown,
     TAM,
     testthat (>= 3.0.0)

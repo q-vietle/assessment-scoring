@@ -10,8 +10,7 @@ The package follows a written scoring specification. Start with
 \code{\link[=scoring_spec]{scoring_spec()}} or the illustrative \code{\link[=example_spec]{example_spec()}}, check the data with
 \code{\link[=validate_responses]{validate_responses()}}, list problems with \code{\link[=error_report]{error_report()}}, score with
 \code{\link[=score_responses]{score_responses()}} and compare the two blank rules with
-\code{\link[=compare_blank_rules]{compare_blank_rules()}}. \code{\link[=marginal_prob]{marginal_prob()}} averages a logistic
-probability over a normal random intercept.
+\code{\link[=compare_blank_rules]{compare_blank_rules()}}.
 }
 \details{
 The bundled assessment is an illustration and not a validated instrument.
