@@ -97,5 +97,3 @@ The TIMSS extract has no sampling weights, so the averages describe these studen
 [Worked example](outputs/scoring.html) · [TIMSS analysis](inst/analysis/01_blank_rules.R) · [Figures and numbers](tools/figures.R) · [Every number on this page](outputs/readme_numbers.csv) · [Data source](SOURCES.md)
 
 `Rscript tools/rebuild.R` installs the package and its dependencies, runs the tests, and rebuilds every table and figure.
-
-An analysis of a toenail infection trial that used to be here, with the function `marginal_prob()`, is now in [toenail-infection-trial](https://github.com/q-vietle/toenail-infection-trial).
