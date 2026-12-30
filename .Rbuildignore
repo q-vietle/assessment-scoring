@@ -12,7 +12,6 @@
 ^tools$
 ^README\.Rmd$
 ^SOURCES\.md$
-^LICENSE\.md$
 ^sessionInfo\.txt$
 ^.*\.tar\.gz$
 ^.*\.Rcheck$

@@ -54,3 +54,11 @@ test_that("a key given by name is matched to the items", {
                     key = c(b = "B", a = "A"), min_valid = 1)
   expect_equal(s$key, c(a = "A", b = "B"))
 })
+
+test_that("a second, different specification is not ignored", {
+  v <- validate_responses(example_responses(), example_spec())
+  other <- example_spec()
+  other$pass_mark <- 90
+  expect_error(score_responses(v, other), class = "roundscore_input_error")
+  expect_identical(score_responses(v, example_spec()), score_responses(v))
+})

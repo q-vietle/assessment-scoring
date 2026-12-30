@@ -60,20 +60,49 @@ one <- function(rule, z) {
 rules <- rbind(one("zero", zero), one("expected points", expected), one("prorate", pro))
 save_table(rules, "timss_rules")
 
-# How much smaller is the gap under each alternative? Bootstrap of students within country.
+# How much smaller is the gap under each alternative? Bootstrap of students within country. The expected points are
+# estimated again in every sample, so the interval includes their uncertainty. The second set keeps the students with
+# fewer than six valid answers, who leave the most items blank.
+items <- length(t$items)
+as_items <- function(v) matrix(v, nrow = items)      # one column per student, in the order of `zero`
+status <- as_items(cells$status); most <- as_items(cells$max_points)
+points <- as_items(ifelse(cells$status == "valid", cells$points, 0))
+is_written <- as_items(cells$written)[, 1]
+right <- colSums(points[!is_written, ])
+reductions <- function(i, keep) {
+  p <- points[, i]; ok <- status[, i] == "valid"; country_i <- country[i]; cell <- paste(country_i, right[i])
+  filled <- p
+  for (k in which(is_written)) {
+    b <- status[k, i] == "blank"; value <- ifelse(ok[k, ], p[k, ], NA)
+    by_group <- tapply(value, cell, mean, na.rm = TRUE)[cell[b]]
+    # A bootstrap sample can lack answers from a small group. The mean of the country stands in there.
+    by_country <- tapply(value, country_i, mean, na.rm = TRUE)[country_i[b]]
+    filled[k, b] <- ifelse(is.na(by_group), by_country, by_group)
+  }
+  gap <- function(score) {
+    score <- score[keep[i]]; from <- country_i[keep[i]]
+    mean(score[from == "Chinese Taipei"], na.rm = TRUE) - mean(score[from == "Australia"], na.rm = TRUE)
+  }
+  zero_gap <- gap(colSums(p) / colSums(most[, i]))
+  c(prorate = 1 - gap(colSums(p) / colSums(most[, i] * ok)) / zero_gap, expected = 1 - gap(colSums(filled) / colSums(most[, i])) / zero_gap)
+}
+everyone <- seq_along(country); all_kept <- rep(TRUE, length(country))
+point <- reductions(everyone, s)
+stopifnot(all.equal(unname(point), 1 - c(rules$gap[3], rules$gap[2]) / rules$gap[1]))
 set.seed(20261221)
-gap <- function(z, i) mean(z$score[i][country[i] == "Chinese Taipei"]) - mean(z$score[i][country[i] == "Australia"])
 boot <- replicate(2000, {
-  i <- unlist(lapply(split(which(s), country[s]), function(k) sample(k, replace = TRUE)))
-  c(prorate = 1 - gap(pro, i) / gap(zero, i), expected = 1 - gap(expected, i) / gap(zero, i))
+  i <- unlist(lapply(split(everyone, country), function(k) sample(k, replace = TRUE)))
+  c(reductions(i, s), reductions(i, all_kept))
 })
+shrink <- data.frame(students = rep(c("at least six valid answers", "all students"), each = 2), n = rep(c(sum(s), length(s)), each = 2),
+                     rule = c("prorate", "expected points"), gap_shrinks_by = c(point, reductions(everyone, all_kept)),
+                     low = apply(boot, 1, quantile, .025), high = apply(boot, 1, quantile, .975))
+save_table(shrink, "timss_gap_reduction")
 summary <- data.frame(students = nrow(zero), scored = sum(s), too_few_answers_australia = sum(!s & country == "Australia"),
                       too_few_answers_chinese_taipei = sum(!s & country == "Chinese Taipei"),
                       not_reached_share_of_blanks = mean(cells$response[cells$status == "blank"] == "6"),
                       rule = c("prorate", "expected points"),
                       students_whose_score_changes = c(sum(pro$score[s] > zero$score[s]), sum(expected$score[s] > zero$score[s])),
-                      crossing_50 = c(sum(pro$pass[s] & !zero$pass[s]), sum(expected$pass[s] & !zero$pass[s])),
-                      gap_shrinks_by = 1 - c(gap(pro, which(s)), gap(expected, which(s))) / gap(zero, which(s)),
-                      low = apply(boot, 1, quantile, .025), high = apply(boot, 1, quantile, .975))
+                      crossing_50 = c(sum(pro$pass[s] & !zero$pass[s]), sum(expected$pass[s] & !zero$pass[s])))
 save_table(summary, "timss_summary")
-print(blank); print(who, digits = 3); print(worth, digits = 3); print(rules, digits = 4); print(summary, digits = 3)
+print(blank); print(who, digits = 3); print(worth, digits = 3); print(rules, digits = 4); print(shrink, digits = 3); print(summary, digits = 3)

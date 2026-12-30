@@ -1,6 +1,6 @@
 Package: roundscore
 Title: Score Repeated Assessments with Explicit Missing-Response Rules
-Version: 0.3.0
+Version: 0.3.1
 Authors@R:
     person("Quoc Viet", "Le", role = c("aut", "cre"),
            email = "147361189+q-vietle@users.noreply.github.com")
@@ -12,7 +12,7 @@ Description: Validates item-level responses recorded by person, item and
     when it has a pre-set number of valid items. Two documented rules for
     blank items can be compared. The bundled assessment is illustrative and
     is not a validated instrument.
-License: MIT + file LICENSE
+License: file LICENSE
 Encoding: UTF-8
 Depends:
     R (>= 4.1.0)

@@ -1,91 +1,23 @@
-"table","row","number","value"
-"blank_by_item_type","country=Australia, item_type=multiple choice","share_blank",0.0217142857142857
-"blank_by_item_type","country=Chinese Taipei, item_type=multiple choice","share_blank",0.00111265646731572
-"blank_by_item_type","country=Australia, item_type=written answer","share_blank",0.220952380952381
-"blank_by_item_type","country=Chinese Taipei, item_type=written answer","share_blank",0.0792767732962448
-"blank_by_choice_score","country=Australia, choice_right=0","blank",0.351111111111111
-"blank_by_choice_score","country=Australia, choice_right=1","blank",0.276190476190476
-"blank_by_choice_score","country=Australia, choice_right=2","blank",0.27463768115942
-"blank_by_choice_score","country=Australia, choice_right=3","blank",0.226726726726727
-"blank_by_choice_score","country=Australia, choice_right=4","blank",0.162790697674419
-"blank_by_choice_score","country=Australia, choice_right=5","blank",0.0664160401002506
-"blank_by_choice_score","country=Chinese Taipei, choice_right=0","blank",0.318181818181818
-"blank_by_choice_score","country=Chinese Taipei, choice_right=1","blank",0.307692307692308
-"blank_by_choice_score","country=Chinese Taipei, choice_right=2","blank",0.248587570621469
-"blank_by_choice_score","country=Chinese Taipei, choice_right=3","blank",0.1
-"blank_by_choice_score","country=Chinese Taipei, choice_right=4","blank",0.0423011844331641
-"blank_by_choice_score","country=Chinese Taipei, choice_right=5","blank",0.023489932885906
-"blank_by_choice_score","country=Australia, choice_right=0","not_reached",0.0644444444444444
-"blank_by_choice_score","country=Australia, choice_right=1","not_reached",0.00285714285714286
-"blank_by_choice_score","country=Australia, choice_right=2","not_reached",0.00652173913043478
-"blank_by_choice_score","country=Australia, choice_right=3","not_reached",0
-"blank_by_choice_score","country=Australia, choice_right=4","not_reached",0
-"blank_by_choice_score","country=Australia, choice_right=5","not_reached",0
-"blank_by_choice_score","country=Chinese Taipei, choice_right=0","not_reached",0
-"blank_by_choice_score","country=Chinese Taipei, choice_right=1","not_reached",0
-"blank_by_choice_score","country=Chinese Taipei, choice_right=2","not_reached",0
-"blank_by_choice_score","country=Chinese Taipei, choice_right=3","not_reached",0
-"blank_by_choice_score","country=Chinese Taipei, choice_right=4","not_reached",0
-"blank_by_choice_score","country=Chinese Taipei, choice_right=5","not_reached",0
-"blank_by_choice_score","country=Australia, choice_right=0","students",75
-"blank_by_choice_score","country=Australia, choice_right=1","students",175
-"blank_by_choice_score","country=Australia, choice_right=2","students",230
-"blank_by_choice_score","country=Australia, choice_right=3","students",222
-"blank_by_choice_score","country=Australia, choice_right=4","students",215
-"blank_by_choice_score","country=Australia, choice_right=5","students",133
-"blank_by_choice_score","country=Chinese Taipei, choice_right=0","students",11
-"blank_by_choice_score","country=Chinese Taipei, choice_right=1","students",39
-"blank_by_choice_score","country=Chinese Taipei, choice_right=2","students",59
-"blank_by_choice_score","country=Chinese Taipei, choice_right=3","students",115
-"blank_by_choice_score","country=Chinese Taipei, choice_right=4","students",197
-"blank_by_choice_score","country=Chinese Taipei, choice_right=5","students",298
-"blank_expected_points","country=Australia","blank_items",1392
-"blank_expected_points","country=Chinese Taipei","blank_items",342
-"blank_expected_points","country=Australia","expected_share_of_points",0.197389574132775
-"blank_expected_points","country=Chinese Taipei","expected_share_of_points",0.477462159679913
-"blank_expected_points","country=Australia","share_when_answered",0.350040749796251
-"blank_expected_points","country=Chinese Taipei","share_when_answered",0.754657603222558
-"timss_rules","rule=zero","students_scored",1710
-"timss_rules","rule=expected points","students_scored",1710
-"timss_rules","rule=prorate","students_scored",1710
-"timss_rules","rule=zero","australia",38.4651317984651
-"timss_rules","rule=expected points","australia",41.0947966195675
-"timss_rules","rule=prorate","australia",43.7295376184265
-"timss_rules","rule=zero","chinese_taipei",74.2428504453821
-"timss_rules","rule=expected points","chinese_taipei",76.6383346511238
-"timss_rules","rule=prorate","chinese_taipei",76.5924831536646
-"timss_rules","rule=zero","gap",35.777718646917
-"timss_rules","rule=expected points","gap",35.5435380315563
-"timss_rules","rule=prorate","gap",32.8629455352381
-"timss_rules","rule=zero","low",33.1619608503266
-"timss_rules","rule=expected points","low",33.0527100336092
-"timss_rules","rule=prorate","low",30.3089560189259
-"timss_rules","rule=zero","high",38.3934764435074
-"timss_rules","rule=expected points","high",38.0343660295034
-"timss_rules","rule=prorate","high",35.4169350515503
-"timss_rules","rule=zero","australia_at_50",31.3313313313313
-"timss_rules","rule=expected points","australia_at_50",35.7357357357357
-"timss_rules","rule=prorate","australia_at_50",40.2402402402402
-"timss_rules","rule=zero","chinese_taipei_at_50",78.9029535864979
-"timss_rules","rule=expected points","chinese_taipei_at_50",83.2630098452883
-"timss_rules","rule=prorate","chinese_taipei_at_50",83.4036568213783
-"timss_summary","rule=prorate","students",1769
-"timss_summary","rule=expected points","students",1769
-"timss_summary","rule=prorate","scored",1710
-"timss_summary","rule=expected points","scored",1710
-"timss_summary","rule=prorate","too_few_answers_australia",51
-"timss_summary","rule=expected points","too_few_answers_australia",51
-"timss_summary","rule=prorate","too_few_answers_chinese_taipei",8
-"timss_summary","rule=expected points","too_few_answers_chinese_taipei",8
-"timss_summary","rule=prorate","not_reached_share_of_blanks",0.0453563714902808
-"timss_summary","rule=expected points","not_reached_share_of_blanks",0.0453563714902808
-"timss_summary","rule=prorate","students_whose_score_changes",616
-"timss_summary","rule=expected points","students_whose_score_changes",627
-"timss_summary","rule=prorate","crossing_50",121
-"timss_summary","rule=expected points","crossing_50",75
-"timss_summary","rule=prorate","gap_shrinks_by",0.0814689483263084
-"timss_summary","rule=expected points","gap_shrinks_by",0.00654543174403521
-"timss_summary","rule=prorate","low",0.0613308592536453
-"timss_summary","rule=expected points","low",-0.00950906884188963
-"timss_summary","rule=prorate","high",0.101891662613336
-"timss_summary","rule=expected points","high",0.0221498920382288
+"name","value","low","high","source"
+"students",1769,NA,NA,"timss_summary"
+"students with at least six valid answers",1710,NA,NA,"timss_summary"
+"Australian students with fewer",51,NA,NA,"timss_summary"
+"students from Chinese Taipei with fewer",8,NA,NA,"timss_summary"
+"blanks coded as not reached, %",4.5356,NA,NA,"timss_summary"
+"students who move above 50%, prorate",121,NA,NA,"timss_summary"
+"students who move above 50%, expected points",75,NA,NA,"timss_summary"
+"written items left blank, %, Australia",22.095,NA,NA,"blank_by_item_type"
+"written items left blank, %, Chinese Taipei",7.9277,NA,NA,"blank_by_item_type"
+"written items left blank, %, Australia, 0 multiple-choice items right",35.111,NA,NA,"blank_by_choice_score"
+"written items left blank, %, Australia, 5 multiple-choice items right",6.6416,NA,NA,"blank_by_choice_score"
+"written items left blank, %, Chinese Taipei, 0 multiple-choice items right",31.818,NA,NA,"blank_by_choice_score"
+"written items left blank, %, Chinese Taipei, 5 multiple-choice items right",2.349,NA,NA,"blank_by_choice_score"
+"expected share of points on blank items, %, Australia",19.739,NA,NA,"blank_expected_points"
+"share of points on answered written items, %, Australia",35.004,NA,NA,"blank_expected_points"
+"gap in points, zero",35.778,33.162,38.393,"timss_rules"
+"gap in points, expected points",35.544,33.053,38.034,"timss_rules"
+"gap in points, prorate",32.863,30.309,35.417,"timss_rules"
+"reduction in the gap, %, prorate, at least six valid answers",8.1469,6.1403,10.223,"timss_gap_reduction"
+"reduction in the gap, %, expected points, at least six valid answers",0.65454,-1.0738,2.3682,"timss_gap_reduction"
+"reduction in the gap, %, prorate, all students",10.169,8.0431,12.338,"timss_gap_reduction"
+"reduction in the gap, %, expected points, all students",1.1334,-0.7266,3.0226,"timss_gap_reduction"

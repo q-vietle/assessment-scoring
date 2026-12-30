@@ -97,6 +97,9 @@ score_responses <- function(x, spec = NULL, blank_rule = c("zero", "prorate"), .
 # Accept raw responses or an already validated object.
 as_validated <- function(x, spec = NULL, ...) {
   if (inherits(x, "validated_responses")) {
+    if (!is.null(spec) && !identical(spec, x$spec)) {
+      stop_input("`x` was validated with a different specification. Run validate_responses() again with the new one.")
+    }
     return(x)
   }
   if (is.null(spec)) {

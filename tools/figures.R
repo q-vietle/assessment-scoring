@@ -1,9 +1,7 @@
-# Draws every figure of README.md, and writes their numbers to
-# outputs/readme_numbers.csv. Reads the tables written by inst/analysis/01_blank_rules.R.
+# Draws every figure of README.md. Reads the tables written by inst/analysis/01_blank_rules.R.
 # From the package root, after tools/rebuild.R has installed the package: Rscript tools/figures.R
 stopifnot(file.exists("DESCRIPTION"))
 library(ggplot2)
-library(roundscore)
 dir.create("outputs/figures", recursive = TRUE, showWarnings = FALSE)
 read <- function(name) read.csv(file.path("outputs", "tables", paste0(name, ".csv")))
 blue <- "#257de0"; orange <- "#f47230"; pale <- "#b9cfe8"; grey <- "#9a9a9a"; ink <- "#1a1a1a"
@@ -36,24 +34,3 @@ save(ggplot(rules, aes(y = label)) +
        geom_text(aes(x = (australia + chinese_taipei) / 2, label = sprintf("gap %.1f", gap)), vjust = -0.8, colour = ink) +
        countries + scale_x_continuous(limits = c(30, 85), expand = c(0, 0)) +
        labs(title = "Average score by country under three rules for blank items", x = "Average score (%)", y = NULL), "rules-plot-1", 3)
-
-# Numbers: every column of the tables behind the page, one per row, with the table it comes from.
-tables <- c("blank_by_item_type", "blank_by_choice_score", "blank_expected_points", "timss_rules", "timss_summary")
-numbers <- do.call(rbind, lapply(tables, function(name) {
-  x <- read(name)
-  is_key <- !vapply(x, is.numeric, logical(1)) | names(x) %in% "choice_right"
-  key <- if (any(is_key)) do.call(paste, c(lapply(names(x)[is_key], function(k) paste0(k, "=", x[[k]])), sep = ", ")) else rep("", nrow(x))
-  do.call(rbind, lapply(names(x)[!is_key], function(k) data.frame(table = name, row = key, number = k, value = x[[k]])))
-}))
-write.csv(numbers, "outputs/readme_numbers.csv", row.names = FALSE)
-
-# The console example in README.md
-x <- example_responses()
-spec <- example_spec()
-writeLines(capture.output({
-  print(error_report(x, spec))
-  cat("\n")
-  print(score_responses(x, spec, "zero")[c("person_id", "round", "n_valid", "n_blank", "points", "max_points", "score", "pass")], digits = 3)
-  cat("\n")
-  print(compare_blank_rules(x, spec)[c("round", "n_scored", "pass_pct_zero", "pass_pct_prorate", "n_changed")], digits = 3)
-}), "outputs/readme_example.txt")
